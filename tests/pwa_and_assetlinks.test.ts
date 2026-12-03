@@ -30,7 +30,7 @@ describe('PWA Manifest, Service Worker & Android Digital Asset Links', () => {
     db.close();
   });
 
-  it('serves /.well-known/assetlinks.json with upload certificate fingerprint', async () => {
+  it('serves /.well-known/assetlinks.json with Play App Signing and upload certificate fingerprints', async () => {
     const res = await app.inject({
       method: 'GET',
       url: '/.well-known/assetlinks.json'
@@ -45,6 +45,9 @@ describe('PWA Manifest, Service Worker & Android Digital Asset Links', () => {
     expect(body[0].relation).toContain('delegate_permission/common.handle_all_urls');
     expect(body[0].target.namespace).toBe('android_app');
     expect(body[0].target.package_name).toBe('de.foodsharing.abgabestellen');
+    expect(body[0].target.sha256_cert_fingerprints).toContain(
+      'F1:30:A4:80:62:6E:A3:1C:37:19:67:E2:BF:0A:1A:74:FC:68:EA:8D:17:EE:4D:EB:EA:97:B4:5B:FF:7F:F2:5B'
+    );
     expect(body[0].target.sha256_cert_fingerprints).toContain(
       'BF:F2:92:F9:FC:0F:1E:EC:C2:CA:D0:D3:6D:F9:A9:27:DD:62:29:7A:9B:ED:A2:17:83:C7:42:05:CD:E1:54:88'
     );
