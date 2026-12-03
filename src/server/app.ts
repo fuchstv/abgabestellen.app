@@ -85,6 +85,36 @@ export function buildApp(db: Database, options: { logger?: boolean } = {}): Fast
     };
   });
 
+  // Digital Asset Links for Android TWA & Verified App Links (de.foodsharing.abgabestellen)
+  const DEFAULT_ANDROID_SHA256 = [
+    // Upload certificate fingerprint (local sideloaded release builds)
+    'BF:F2:92:F9:FC:0F:1E:EC:C2:CA:D0:D3:6D:F9:A9:27:DD:62:29:7A:9B:ED:A2:17:83:C7:42:05:CD:E1:54:88'
+  ];
+
+  app.get('/.well-known/assetlinks.json', async (_request, reply) => {
+    const extraFingerprints = (process.env.ANDROID_ASSETLINKS_SHA256 || '')
+      .split(/[\s,;]+/)
+      .map((s) => s.trim().toUpperCase())
+      .filter((s) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(s));
+
+    const fingerprints = Array.from(new Set([...DEFAULT_ANDROID_SHA256, ...extraFingerprints]));
+
+    reply
+      .header('Cache-Control', 'public, max-age=300')
+      .type('application/json; charset=utf-8');
+
+    return [
+      {
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: {
+          namespace: 'android_app',
+          package_name: 'de.foodsharing.abgabestellen',
+          sha256_cert_fingerprints: fingerprints
+        }
+      }
+    ];
+  });
+
   // Register API Routes
   app.register(authRoutes, { db });
   app.register(regionRoutes, { db });
@@ -97,17 +127,27 @@ export function buildApp(db: Database, options: { logger?: boolean } = {}): Fast
   app.register(feedRoutes, { db });
   app.register(webhookRoutes, { db });
 
-  // Serve Frontend in Production with Cache-Busting on index.html
+  // Serve Frontend in Production with No-Cache on Entry/PWA Control Files
   const clientDistPath = path.resolve(process.cwd(), 'dist', 'client');
   if (fs.existsSync(clientDistPath)) {
     app.register(fastifyStatic, {
       root: clientDistPath,
       prefix: '/',
       setHeaders: (res, filePath) => {
-        if (filePath.endsWith('index.html')) {
+        const base = path.basename(filePath);
+        if (
+          base === 'index.html' ||
+          base === 'sw.js' ||
+          base === 'manifest.webmanifest' ||
+          base === 'offline.html' ||
+          /^workbox-.*\.js$/.test(base)
+        ) {
           res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
           res.setHeader('Pragma', 'no-cache');
           res.setHeader('Expires', '0');
+          if (base === 'manifest.webmanifest') {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+          }
         } else {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         }
@@ -116,7 +156,13 @@ export function buildApp(db: Database, options: { logger?: boolean } = {}): Fast
 
     // SPA fallback to index.html for non-API routes (Always fresh, no browser caching)
     app.setNotFoundHandler((request, reply) => {
-      if (!request.raw.url?.startsWith('/api/')) {
+      const reqUrl = request.raw.url || '';
+      if (
+        !reqUrl.startsWith('/api/') &&
+        !reqUrl.startsWith('/.well-known/') &&
+        reqUrl !== '/sw.js' &&
+        reqUrl !== '/manifest.webmanifest'
+      ) {
         reply.header('Cache-Control', 'no-cache, no-store, must-revalidate');
         reply.header('Pragma', 'no-cache');
         reply.header('Expires', '0');
