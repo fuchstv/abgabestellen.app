@@ -2,7 +2,7 @@
   <!-- Compact single-bar footer for full-height MapView -->
   <footer
     v-if="compact"
-    class="bg-fs-elevated border-t border-fs-primary-200 py-1.5 px-4 text-xs text-fs-muted shrink-0 z-20"
+    class="bg-fs-elevated border-t border-fs-primary-200 py-1.5 px-4 text-xs text-fs-muted shrink-0 z-20 safe-area-bottom"
   >
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -40,7 +40,7 @@
   <!-- Full Community Footer for Subpages (analog foodsharing Footer.vue) -->
   <footer
     v-else
-    class="bg-fs-surface border-t border-fs-primary-200 mt-10 shrink-0 text-fs-text"
+    class="bg-fs-surface border-t border-fs-primary-200 mt-10 shrink-0 text-fs-text safe-area-bottom-lg"
   >
     <div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

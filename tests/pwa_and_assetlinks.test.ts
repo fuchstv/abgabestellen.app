@@ -94,5 +94,12 @@ describe('PWA Manifest, Service Worker & Android Digital Asset Links', () => {
     const swContent = fs.readFileSync(swPath, 'utf8');
     expect(swContent).toContain("'/api/'");
     expect(swContent).toContain("'/.well-known/'");
+
+    const indexHtml = fs.readFileSync(path.resolve(__dirname, '../src/client/index.html'), 'utf8');
+    expect(indexHtml).toContain('viewport-fit=cover');
+
+    const styleCss = fs.readFileSync(path.resolve(__dirname, '../src/client/style.css'), 'utf8');
+    expect(styleCss).toContain('env(safe-area-inset-top');
+    expect(styleCss).toContain('env(safe-area-inset-bottom');
   });
 });

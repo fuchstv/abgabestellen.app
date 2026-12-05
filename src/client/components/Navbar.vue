@@ -1,5 +1,5 @@
 <template>
-  <header class="bg-fs-elevated border-b border-fs-primary-200 shadow-fs sticky top-0 z-40 shrink-0">
+  <header class="bg-fs-elevated border-b border-fs-primary-200 shadow-fs sticky top-0 z-40 shrink-0 safe-area-top">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 sm:gap-4">
       <!-- Left: Brand Wordmark & Region Switcher -->
       <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
